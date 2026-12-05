@@ -1,0 +1,243 @@
+<meta charset="UTF-8">
+<title>Mordoku</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&family=Special+Elite&display=swap">
+<style>
+/* Layout: één smalle kolom als spelboekje: verhaal, plattegrond met vloervakken, daarna de getuigenkaartjes. */
+:root {
+  --bg: #e9e7f6;
+  --card: #ffffff;
+  --ink: #1d1a3a;
+  --muted: #5d5a7e;
+  --line: #cbc8e4;
+  --red: #c4202f;
+  --red-ink: #ffffff;
+  --gold: #8a6500;
+  --ok: #1d7a4a;
+  --bad: rgba(196, 32, 47, 0.22);
+  --r1: #f3d9e6; --r2: #e3d9f5; --r3: #d9e6f8; --r4: #f7e7c9; --r5: #d8efe3; --r6: #f6dcd3;
+  --wall: #3a3566;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type: "Special Elite", "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14122b; --card: #1f1c3f; --ink: #eceaff; --muted: #a29fc6; --line: #34305f;
+    --red: #ff5a67; --red-ink: #1a0509; --gold: #e8c25a; --ok: #5fd197; --bad: rgba(255, 90, 103, 0.3);
+    --r1: #4a2b44; --r2: #3b2f66; --r3: #2b3f66; --r4: #55442a; --r5: #28514a; --r6: #5a3a33; --wall: #cfcaf5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14122b; --card: #1f1c3f; --ink: #eceaff; --muted: #a29fc6; --line: #34305f;
+  --red: #ff5a67; --red-ink: #1a0509; --gold: #e8c25a; --ok: #5fd197; --bad: rgba(255, 90, 103, 0.3);
+  --r1: #4a2b44; --r2: #3b2f66; --r3: #2b3f66; --r4: #55442a; --r5: #28514a; --r6: #5a3a33; --wall: #cfcaf5;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-block: 1.25rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 30rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.2rem; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: 3.4rem; font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; font-weight: 800; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; }
+.stamp { font-family: var(--type); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); border: 2px solid var(--red); padding: 0.15rem 0.5rem; width: fit-content; transform: rotate(-1.5deg); }
+.muted { color: var(--muted); }
+.hint { font-size: 0.85rem; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.btn { font: inherit; font-family: var(--display); font-weight: 600; font-size: 1rem; cursor: pointer; background: var(--red); color: var(--red-ink); border: 0; border-radius: 0.4rem; padding: 0.7rem 1rem; min-height: 3rem; display: flex; align-items: center; justify-content: center; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* plattegrond */
+.board { width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(6, 1fr); border: 3px solid var(--wall); border-radius: 0.3rem; background: var(--card); }
+.cell { position: relative; font: inherit; padding: 0; min-width: 0; cursor: pointer; border: 0; border-radius: 0; color: var(--ink); display: flex; align-items: center; justify-content: center;
+  border-right: 1px dashed color-mix(in srgb, var(--wall) 30%, transparent); border-bottom: 1px dashed color-mix(in srgb, var(--wall) 30%, transparent); }
+.cell.wr { border-right: 3px solid var(--wall); } .cell.wb { border-bottom: 3px solid var(--wall); }
+.cell.lc { border-right: 0; } .cell.lr { border-bottom: 0; }
+.rm-K { background: var(--r1); } .rm-G { background: var(--r2); } .rm-W { background: var(--r3); }
+.rm-E { background: var(--r4); } .rm-Z { background: var(--r5); } .rm-C { background: var(--r6); }
+.cell.rug { background-image: repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in srgb, var(--wall) 22%, transparent) 5px 7px); }
+.cell .f { position: absolute; top: 2px; left: 3px; font-size: clamp(0.85rem, 4.2vw, 1.25rem); line-height: 1; opacity: 0.95; }
+.cell.sel-target:hover { filter: brightness(1.08); }
+.cell.bad { box-shadow: inset 0 0 0 100px var(--bad); }
+.rname { position: absolute; bottom: 1px; right: 3px; font-family: var(--type); font-size: 0.55rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.tok { width: 66%; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: clamp(0.9rem, 4.6vw, 1.3rem); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.p0 { background: #7a4fb8; } .p1 { background: #1f6fd0; } .p2 { background: #c4202f; } .p3 { background: #1d8a58; } .p4 { background: #c26a00; } .p5 { background: #8a1f6a; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.82rem; color: var(--muted); }
+
+/* kaartjes */
+.people { display: flex; flex-direction: column; gap: 0.6rem; }
+.pc { background: var(--card); border: 2px solid var(--line); border-radius: 0.5rem; padding: 0.7rem; display: flex; gap: 0.8rem; align-items: flex-start; cursor: pointer; text-align: left; font: inherit; color: var(--ink); width: 100%; }
+.pc.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.pc .tok { width: 3rem; flex: none; font-size: 1.2rem; }
+.pc .tx { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1; }
+.pc b { font-family: var(--display); font-size: 1.1rem; }
+.pc .role { font-family: var(--type); font-size: 0.78rem; color: var(--muted); }
+.pc ul { margin: 0.2rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.pc .st { font-family: var(--type); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); flex: none; }
+.pc.placed .st { color: var(--ok); }
+
+.msg { font-weight: 600; min-height: 1.5em; }
+.msg.err { color: var(--red); }
+.msg.ok { color: var(--ok); }
+.poem { font-family: var(--type); white-space: pre-line; border: 2px solid var(--gold); padding: 1rem; border-radius: 0.5rem; }
+.gift { background: var(--red); color: var(--red-ink); border-radius: 0.5rem; padding: 1rem; font-family: var(--display); font-weight: 600; font-size: 1.2rem; }
+.suspects { display: flex; flex-direction: column; gap: 0.5rem; }
+.solved { font-family: var(--type); color: var(--ok); border: 2px solid var(--ok); padding: 0.15rem 0.6rem; width: fit-content; transform: rotate(-2deg); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .pop { animation: pop 0.45s ease-out; }
+  @keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (max-width: 380px) { h1 { font-size: 2.8rem; } .btns { grid-template-columns: 1fr; } }
+</style>
+
+<main>
+  <div class="stamp">Zaakdossier Sinterklaas</div>
+  <h1>Mordoku</h1>
+  <p>De avond voor Sinterklaas is Kapitein Kruidnoot dood aangetroffen in huis. Vijf anderen waren er ook. Rechercheur Jesse moet uitzoeken wie de dader is.</p>
+
+  <div class="card">
+    <h3>Zo werkt het</h3>
+    <p>Zet alle zes de personen op de plattegrond. In elke rij en in elke kolom staat precies één persoon. Elk kaartje vertelt iets over waar die persoon stond. Het slachtoffer stond samen met precies één ander in een kamer. Dat is de dader.</p>
+    <p class="hint">Tik eerst op een kaartje en dan op een vakje.</p>
+  </div>
+
+  <div id="boardwrap" style="display:flex;flex-direction:column;gap:0.6rem">
+    <div class="board" id="board" role="grid" aria-label="Plattegrond van het huis"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <p class="msg" id="msg" role="status"></p>
+  <div class="btns">
+    <button class="btn ghost" id="remove">Haal weg</button>
+    <button class="btn ghost" id="hintbtn">Geef een hint</button>
+  </div>
+
+  <h3>De getuigen</h3>
+  <div class="people" id="people"></div>
+
+  <div id="accuse"></div>
+  <button class="btn ghost" id="reset">Opnieuw beginnen</button>
+</main>
+
+<script>
+/* ===== Aanpasbaar ===== */
+var CADEAU_TEKST = "Je cadeau ligt in de koelkast.";
+var CONFESSION = "Sophie: \"Kapitein Kruidnoot ging mijn cadeautje in het Grote Boek verklappen. Dat kon ik niet laten gebeuren. Het spijt me, Jesse.\"";
+var POEM = "Sint kwam rijden door de nacht,\nJesse heeft de zaak volbracht.\nKruidnoot is gewroken, goed gedaan,\nde dader moet nu naar de Sint toe gaan!";
+var ROLES = ["Het slachtoffer, kruidnotenkapitein", "Rechercheur van de Sint", "Hoofdpiet en pepernotenbakker", "Secretaresse van het Grote Boek", "Stalmeester van paard Amerigo", "De Sint zelf"];
+
+/* ===== Puzzel (gemaakt met een generator, precies één oplossing) ===== */
+var D = {"seed": 12, "rooms": ["KKKGWW", "KKKGWW", "EEEGWW", "EEEZZZ", "CCCZZZ", "CCCZZZ"], "roomNames": {"K": "Keuken", "G": "Gang", "W": "Woonkamer", "E": "Eetkamer", "Z": "Slaapkamer", "C": "Kantoor"}, "furn": [[0, 0, "plant"], [1, 1, "tafel"], [1, 2, "stoel"], [0, 3, "plant"], [2, 3, "kleed"], [0, 4, "haard"], [1, 5, "bank"], [2, 4, "tafel"], [0, 5, "plant"], [2, 0, "tafel"], [2, 1, "stoel"], [3, 2, "stoel"], [3, 3, "bed"], [5, 5, "plant"], [4, 4, "kleed"], [3, 5, "stoel"], [4, 0, "tafel"], [4, 1, "stoel"], [5, 2, "plant"], [5, 3, "kleed"]], "people": [{"name": "Kapitein Kruidnoot", "pos": [5, 5], "clues": []}, {"name": "Jesse", "pos": [4, 1], "clues": ["Stond hoger op de plattegrond dan Kapitein Kruidnoot."]}, {"name": "Juliette", "pos": [1, 0], "clues": ["Zat naast een tafel.", "Stond links van Jesse op de plattegrond."]}, {"name": "Sophie", "pos": [3, 4], "clues": ["Stond hoger op de plattegrond dan Jesse.", "Was in dezelfde kamer als Kapitein Kruidnoot.", "Zat naast een tafel."]}, {"name": "Madelon", "pos": [2, 2], "clues": ["Zat naast een stoel."]}, {"name": "Sinterklaas", "pos": [0, 3], "clues": ["Was in de Gang.", "Stond hoger op de plattegrond dan Juliette."]}], "culprit": 3};
+var N = 6, ICON = { stoel: "🪑", tafel: "▭", plant: "🪴", bank: "🛋️", haard: "🔥", bed: "🛏️" };
+var NAMES = { stoel: "stoel", tafel: "tafel", plant: "plant", bank: "bank", haard: "haard", bed: "bed", kleed: "kleed (gestreept)" };
+var furn = {}; D.furn.forEach(function (f) { furn[f[0] + "," + f[1]] = f[2]; });
+
+/* ===== Staat ===== */
+var KEY = "mordoku-jesse-v2", S = { pos: {}, won: false };
+try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+var sel = -1;
+var $ = function (id) { return document.getElementById(id); };
+function roomAt(r, c) { return D.rooms[r][c]; }
+function who(cell) { for (var p in S.pos) if (S.pos[p][0] === cell[0] && S.pos[p][1] === cell[1]) return +p; return -1; }
+function initial(i) { return D.people[i].name.charAt(0); }
+
+function drawBoard() {
+  var bad = conflicts(), html = "", r, c;
+  for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+    var cls = "cell rm-" + roomAt(r, c), f = furn[r + "," + c], p = who([r, c]);
+    if (c < N - 1 && roomAt(r, c + 1) !== roomAt(r, c)) cls += " wr";
+    if (r < N - 1 && roomAt(r + 1, c) !== roomAt(r, c)) cls += " wb";
+    if (c === N - 1) cls += " lc"; if (r === N - 1) cls += " lr";
+    if (f === "kleed") cls += " rug";
+    if (bad[r + "," + c]) cls += " bad";
+    var label = "Rij " + (r + 1) + ", kolom " + (c + 1) + ", " + D.roomNames[roomAt(r, c)] + (f ? ", " + f : "") + (p >= 0 ? ", " + D.people[p].name : "");
+    html += '<button class="' + cls + '" data-r="' + r + '" data-c="' + c + '" aria-label="' + label + '">' +
+      (f && f !== "kleed" ? '<span class="f">' + ICON[f] + '</span>' : "") +
+      (p >= 0 ? '<span class="tok p' + p + '">' + initial(p) + '</span>' : "") + '</button>';
+  }
+  $("board").innerHTML = html;
+}
+function conflicts() {
+  var bad = {}, a, b;
+  for (a in S.pos) for (b in S.pos) {
+    if (a >= b) continue;
+    if (S.pos[a][0] === S.pos[b][0] || S.pos[a][1] === S.pos[b][1]) { bad[S.pos[a].join(",")] = 1; bad[S.pos[b].join(",")] = 1; }
+  }
+  return bad;
+}
+function drawPeople() {
+  $("people").innerHTML = D.people.map(function (p, i) {
+    var placed = S.pos[i] !== undefined;
+    var clues = p.clues.slice();
+    if (i === 0) clues.unshift("Het slachtoffer. Was samen met precies één ander in een kamer. Die persoon is de dader.");
+    return '<button class="pc' + (sel === i ? " on" : "") + (placed ? " placed" : "") + '" data-p="' + i + '"><span class="tok p' + i + '">' + initial(i) + '</span>' +
+      '<span class="tx"><b>' + p.name + '</b><span class="role">' + ROLES[i] + '</span><ul>' + clues.map(function (t) { return "<li>" + t + "</li>"; }).join("") + '</ul></span>' +
+      '<span class="st">' + (placed ? "geplaatst" : "") + '</span></button>';
+  }).join("");
+}
+function drawLegend() {
+  var used = {}; D.furn.forEach(function (f) { used[f[2]] = 1; });
+  var rooms = Object.keys(D.roomNames).map(function (k) { return '<span><b>' + D.roomNames[k] + '</b></span>'; }).join("");
+  var items = Object.keys(used).map(function (k) { return k === "kleed" ? "<span>gestreept = kleed</span>" : "<span>" + ICON[k] + " " + NAMES[k] + "</span>"; }).join("");
+  $("legend").innerHTML = items + '<span style="flex-basis:100%"></span>' + '<span>Kamers: ' + Object.keys(D.roomNames).map(function (k) { return D.roomNames[k]; }).join(", ") + '. Dikke lijnen zijn muren.</span>';
+}
+function count() { return Object.keys(S.pos).length; }
+function correctCount() { var n = 0; for (var p in S.pos) if (S.pos[p][0] === D.people[p].pos[0] && S.pos[p][1] === D.people[p].pos[1]) n++; return n; }
+function solved() { return count() === D.people.length && correctCount() === D.people.length; }
+
+function drawStatus(note) {
+  var m = $("msg"); m.className = "msg";
+  if (note) { m.textContent = note; return; }
+  if (count() < D.people.length) { m.textContent = count() + " van " + D.people.length + " personen geplaatst."; return; }
+  if (Object.keys(conflicts()).length) { m.className = "msg err"; m.textContent = "Twee personen staan in dezelfde rij of kolom."; return; }
+  if (solved()) { m.className = "msg ok"; m.textContent = "Alle personen staan goed. Wie is de dader?"; return; }
+  m.className = "msg err"; m.textContent = correctCount() + " van " + D.people.length + " staan goed. Lees de kaartjes nog eens.";
+}
+function drawAccuse() {
+  var box = $("accuse");
+  if (S.won) {
+    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="poem pop">' + POEM + '</div><div class="gift pop">Je hebt de dader gepakt! ' + CADEAU_TEKST + '</div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
+    return;
+  }
+  if (!solved()) { box.innerHTML = ""; return; }
+  box.innerHTML = '<h3>Wie is de dader?</h3><div class="suspects">' + D.people.map(function (p, i) { return i === 0 ? "" : '<button class="btn ghost" data-a="' + i + '">' + p.name + '</button>'; }).join("") + '</div><p class="msg err" id="amsg"></p>';
+}
+function draw(note) { drawBoard(); drawPeople(); drawStatus(note); drawAccuse(); save(); }
+
+document.addEventListener("click", function (e) {
+  var cell = e.target.closest(".cell"), pc = e.target.closest(".pc"), a = e.target.closest("[data-a]");
+  if (cell) {
+    var cr = +cell.dataset.r, cc = +cell.dataset.c, occ = who([cr, cc]);
+    if (sel >= 0) { if (occ >= 0 && occ !== sel) { delete S.pos[occ]; } S.pos[sel] = [cr, cc]; sel = -1; }
+    else if (occ >= 0) { sel = occ; }
+    draw();
+  } else if (pc) { sel = sel === +pc.dataset.p ? -1 : +pc.dataset.p; drawPeople(); }
+  else if (a) {
+    if (+a.dataset.a === D.culprit) { S.won = true; draw(); }
+    else $("amsg").textContent = D.people[+a.dataset.a].name + " is het niet. Wie stond alleen met Kapitein Kruidnoot in een kamer?";
+  }
+});
+$("remove").addEventListener("click", function () { if (sel >= 0) { delete S.pos[sel]; sel = -1; draw(); } else drawStatus("Tik eerst op een kaartje of op een geplaatste persoon."); });
+$("hintbtn").addEventListener("click", function () {
+  for (var i = 0; i < D.people.length; i++) {
+    var p = D.people[i], cur = S.pos[i];
+    if (!cur || cur[0] !== p.pos[0] || cur[1] !== p.pos[1]) {
+      var occ = who(p.pos); if (occ >= 0 && occ !== i) delete S.pos[occ];
+      S.pos[i] = p.pos.slice(); draw(p.name + " staat nu op de goede plek."); return;
+    }
+  }
+});
+$("reset").addEventListener("click", function () { S = { pos: {}, won: false }; sel = -1; draw(); });
+drawLegend(); draw();
+</script>

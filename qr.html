@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mordoku QR Code</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #e9e7f6;
+            font-family: "Inter", system-ui, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-width: 400px;
+        }
+        h1 {
+            color: #1d1a3a;
+            margin-bottom: 10px;
+            font-size: 2.4rem;
+        }
+        p {
+            color: #5d5a7e;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .url {
+            font-family: monospace;
+            background: #f3f1f9;
+            padding: 12px;
+            border-radius: 6px;
+            color: #1d1a3a;
+            font-size: 0.9rem;
+            word-break: break-all;
+            margin-top: 20px;
+        }
+        @media print {
+            body { background: white; }
+            .container { box-shadow: none; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Mordoku</h1>
+        <p>Scan deze QR code om te spelen</p>
+        <div id="qrcode"></div>
+        <div class="url">http://192.168.68.116:8000/</div>
+    </div>
+
+    <script>
+        new QRCode(document.getElementById('qrcode'), {
+            text: 'http://192.168.68.116:8000/',
+            width: 300,
+            height: 300,
+            colorDark: '#1d1a3a',
+            colorLight: '#e9e7f6'
+        });
+    </script>
+</body>
+</html>
