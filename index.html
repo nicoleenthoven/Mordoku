@@ -93,11 +93,19 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .gift { background: var(--red); color: var(--red-ink); border-radius: 0.5rem; padding: 1rem; font-family: var(--display); font-weight: 600; font-size: 1.2rem; }
 .suspects { display: flex; flex-direction: column; gap: 0.5rem; }
 .solved { font-family: var(--type); color: var(--ok); border: 2px solid var(--ok); padding: 0.15rem 0.6rem; width: fit-content; transform: rotate(-2deg); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85rem; }
+.code-box { background: var(--gold); color: #fff; border-radius: 0.6rem; padding: 1.2rem; text-align: center; font-family: var(--display); }
+.code-box h4 { font-size: 0.95rem; margin: 0 0 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.code-display { font-size: 2.4rem; font-weight: 800; letter-spacing: 0.15em; word-break: break-all; font-family: "Courier New", monospace; }
+.code-hint { font-size: 0.85rem; margin-top: 0.6rem; opacity: 0.95; }
 @media (prefers-reduced-motion: no-preference) {
   .pop { animation: pop 0.45s ease-out; }
   @keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
 }
 @media (max-width: 380px) { h1 { font-size: 2.8rem; } .btns { grid-template-columns: 1fr; } }
+.code-box { background: #c4202f; color: white; border-color: #8a0d1a !important; text-align: center; }
+.code-box h4 { color: white; margin: 0 0 1rem 0; font-size: 1.1rem; }
+.code-display { font-family: "Special Elite", monospace; font-size: 2.4rem; font-weight: bold; letter-spacing: 0.15em; margin: 1rem 0; padding: 1rem; background: rgba(255,255,255,0.15); border-radius: 0.4rem; }
+.code-hint { margin: 0.5rem 0 0; font-size: 0.9rem; }
 </style>
 
 <main>
@@ -134,7 +142,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 var CADEAU_TEKST = "Je cadeau ligt in de koelkast.";
 var CONFESSION = "Sophie: \"Kapitein Kruidnoot ging mijn cadeautje in het Grote Boek verklappen. Dat kon ik niet laten gebeuren. Het spijt me, Jesse.\"";
 var POEM = "Sint kwam rijden door de nacht,\nJesse heeft de zaak volbracht.\nKruidnoot is gewroken, goed gedaan,\nde dader moet nu naar de Sint toe gaan!";
+var KLUIS_CODE = "2024";
 var ROLES = ["Het slachtoffer, kruidnotenkapitein", "Rechercheur van de Sint", "Hoofdpiet en pepernotenbakker", "Secretaresse van het Grote Boek", "Stalmeester van paard Amerigo", "De Sint zelf"];
+
+function genCode(seed) {
+  var chars = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
+  var code = "", rnd = seed;
+  for (var i = 0; i < 6; i++) { rnd = (rnd * 1103515245 + 12345) & 0x7fffffff; code += chars[rnd % chars.length]; }
+  return code;
+}
 
 /* ===== Puzzel (gemaakt met een generator, precies één oplossing) ===== */
 var D = {"seed": 12, "rooms": ["KKKGWW", "KKKGWW", "EEEGWW", "EEEZZZ", "CCCZZZ", "CCCZZZ"], "roomNames": {"K": "Keuken", "G": "Gang", "W": "Woonkamer", "E": "Eetkamer", "Z": "Slaapkamer", "C": "Kantoor"}, "furn": [[0, 0, "plant"], [1, 1, "tafel"], [1, 2, "stoel"], [0, 3, "plant"], [2, 3, "kleed"], [0, 4, "haard"], [1, 5, "bank"], [2, 4, "tafel"], [0, 5, "plant"], [2, 0, "tafel"], [2, 1, "stoel"], [3, 2, "stoel"], [3, 3, "bed"], [5, 5, "plant"], [4, 4, "kleed"], [3, 5, "stoel"], [4, 0, "tafel"], [4, 1, "stoel"], [5, 2, "plant"], [5, 3, "kleed"]], "people": [{"name": "Kapitein Kruidnoot", "pos": [5, 5], "clues": []}, {"name": "Jesse", "pos": [4, 1], "clues": ["Stond hoger op de plattegrond dan Kapitein Kruidnoot."]}, {"name": "Juliette", "pos": [1, 0], "clues": ["Zat naast een tafel.", "Stond links van Jesse op de plattegrond."]}, {"name": "Sophie", "pos": [3, 4], "clues": ["Stond hoger op de plattegrond dan Jesse.", "Was in dezelfde kamer als Kapitein Kruidnoot.", "Zat naast een tafel."]}, {"name": "Madelon", "pos": [2, 2], "clues": ["Zat naast een stoel."]}, {"name": "Sinterklaas", "pos": [0, 3], "clues": ["Was in de Gang.", "Stond hoger op de plattegrond dan Juliette."]}], "culprit": 3};
@@ -207,7 +223,8 @@ function drawStatus(note) {
 function drawAccuse() {
   var box = $("accuse");
   if (S.won) {
-    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="poem pop">' + POEM + '</div><div class="gift pop">Je hebt de dader gepakt! ' + CADEAU_TEKST + '</div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
+    var code = genCode(D.seed);
+    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="poem pop">' + POEM + '</div><div class="code-box pop"><h4>Jouw supergeheime code</h4><div class="code-display">' + code + '</div><p class="code-hint">Om de surprise open te maken!</p></div><div class="gift pop">Je hebt de dader gepakt! ' + CADEAU_TEKST + '</div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
     return;
   }
   if (!solved()) { box.innerHTML = ""; return; }
