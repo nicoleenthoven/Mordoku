@@ -224,7 +224,7 @@ function drawAccuse() {
   var box = $("accuse");
   if (S.won) {
     var code = genCode(D.seed);
-    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="poem pop">' + POEM + '</div><div class="code-box pop"><h4>Jouw supergeheime code</h4><div class="code-display">' + code + '</div><p class="code-hint">Om de surprise open te maken!</p></div><div class="gift pop">Je hebt de dader gepakt! ' + CADEAU_TEKST + '</div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
+    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="poem pop">' + POEM + '</div><div class="code-box pop"><h4>Jouw supergeheime code</h4><div class="code-display">' + code + '</div><p class="code-hint">Om de kluis open te maken!</p></div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
     return;
   }
   if (!solved()) { box.innerHTML = ""; return; }
