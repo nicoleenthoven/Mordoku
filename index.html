@@ -141,7 +141,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* ===== Aanpasbaar ===== */
 var CADEAU_TEKST = "Je cadeau ligt in de koelkast.";
 var CONFESSION = "Sophie: \"Kapitein Kruidnoot ging mijn cadeautje in het Grote Boek verklappen. Dat kon ik niet laten gebeuren. Het spijt me, Jesse.\"";
-var POEM = "Sint kwam rijden door de nacht,\nJesse heeft de zaak volbracht.\nKruidnoot is gewroken, goed gedaan,\nde dader moet nu naar de Sint toe gaan!";
+var POEM = "";
 var KLUIS_CODE = "2024";
 var ROLES = ["Het slachtoffer, kruidnotenkapitein", "Rechercheur van de Sint", "Hoofdpiet en pepernotenbakker", "Secretaresse van het Grote Boek", "Stalmeester van paard Amerigo", "De Sint zelf"];
 
@@ -224,7 +224,7 @@ function drawAccuse() {
   var box = $("accuse");
   if (S.won) {
     var code = genCode(D.seed);
-    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="poem pop">' + POEM + '</div><div class="code-box pop"><h4>Jouw supergeheime code</h4><div class="code-display">' + code + '</div><p class="code-hint">Om de kluis open te maken!</p></div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
+    box.innerHTML = '<div class="solved pop">Zaak gesloten</div><div class="card pop"><h3>De bekentenis</h3><p>' + CONFESSION + '</p></div><div class="code-box pop"><h4>Jouw supergeheime code</h4><div class="code-display">' + code + '</div><p class="code-hint">Om de kluis open te maken!</p></div><p class="hint">Gespeeld door Juliette, Sophie, Madelon en Jesse.</p>';
     return;
   }
   if (!solved()) { box.innerHTML = ""; return; }
