@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Schrijfblad</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #e9e7f6;
+            font-family: "Inter", system-ui, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            max-width: 500px;
+        }
+        h1 {
+            color: #1d1a3a;
+            margin-bottom: 15px;
+            font-size: 2.8rem;
+        }
+        .subtitle {
+            color: #5d5a7e;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+        .code-box {
+            background: #c4202f;
+            color: white;
+            border-radius: 8px;
+            padding: 40px;
+            margin: 30px 0;
+        }
+        .code-box h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .code-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .digit {
+            width: 70px;
+            height: 70px;
+            border: 3px solid white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: "Special Elite", monospace;
+            background: rgba(255,255,255,0.1);
+        }
+        .instructions {
+            background: #f3f1f9;
+            border-left: 4px solid #c4202f;
+            padding: 20px;
+            border-radius: 4px;
+            text-align: left;
+            margin-top: 30px;
+        }
+        .instructions h3 {
+            color: #1d1a3a;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .instructions p {
+            color: #5d5a7e;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .print-hint {
+            color: #8a6500;
+            font-size: 0.85rem;
+            margin-top: 30px;
+            font-style: italic;
+        }
+        @media print {
+            body { background: white; }
+            .container { box-shadow: none; }
+            .print-hint { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 JOUW CODE</h1>
+        <p class="subtitle">Schrijf hier op wat je hebt gevonden!</p>
+
+        <div class="code-box">
+            <h2>De Code voor de Kluis</h2>
+            <div class="code-input">
+                <div class="digit">_</div>
+                <div class="digit">_</div>
+                <div class="digit">_</div>
+                <div class="digit">_</div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📝 Wat nu?</h3>
+            <p>🎮 Los de Mordoku-moord op in het spel</p>
+            <p>🕵️ Kies de juiste dader</p>
+            <p>💻 Je krijgt een geheime code te zien</p>
+            <p>🔑 Schrijf de code hierboven in</p>
+            <p>🎁 Voer hem in de kluis in!</p>
+        </div>
+
+        <p class="print-hint">💡 Je kan dit blad uitprinten en meenemen!</p>
+    </div>
+</body>
+</html>
